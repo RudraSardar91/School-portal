@@ -1,0 +1,444 @@
+
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+
+    <!-- Lottie Animation Engine -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- গুগলে র‍্যাংক করার জন্য SEO টাইটেল ও মেটা ট্যাগ -->
+    <title>Rudra 91 - প্রফেশনাল এডমিন পোর্টাল</title>
+    <meta name="description" content="Rudra 91 - Official Management System for Kotalpur Madhusudan High School. Created by Rudra Sardar.">
+    <meta name="keywords" content="Rudra 91, rudra91, Rudra 91 School Portal, Rudra Sardar, Kotalpur School Admin">
+    <meta name="author" content="Rudra 91">
+    
+    <!-- Google Search Console Verification Tag -->
+    <meta name="google-site-verification" content="f-2SOg1LwPK1k753TgldxwhpySvvRybmpAIssuEP0vA" />
+
+    <!-- ফন্ট এবং আইকন (FontAwesome & Google Fonts) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js ইঞ্জিন -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- ফায়ারবেস ক্লাউড ডেটাবেস (Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- তোমার আলাদা করা CSS ফাইল -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- কন্ট্রোল অ্যাপ থেকে সাইট লক স্ক্রিন -->
+    <div id="maintenanceOverlay" style="display: none; position: fixed; inset: 0; background: #090a0f; z-index: 9999999; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: #fff;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 65px; color: #ef4444; margin-bottom: 20px;"></i>
+        <h1 style="color: #ef4444 !important; font-size: 30px; margin-bottom: 10px;">WEBSITE LOCKED</h1>
+        <p style="color: #94a3b8; font-size: 16px;">সিস্টেম আপডেটের কাজ চলছে। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
+        <p style="color: #00ffff; font-size: 13px; margin-top: 20px;">— Admin Control (Rudra 91)</p>
+    </div>
+
+
+    <!-- Gaming Loading Screen -->
+    <div id="cyber-preloader">
+      <div class="loader-text">SYSTEM LOADING...</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <div id="loader"><div class="spinner"></div><h2>সিস্টেম চেক করা হচ্ছে...</h2></div>
+
+    <!-- ল্যান্ডিং পেজ (লগইন) -->
+    <div id="landing" class="page-container active">
+        <!-- নতুন প্রফেশনাল লগইন ইন্টারফেস -->
+        <div class="login-box" id="loginContainer">
+            <div id="input-section">
+                <h2 style="margin-bottom: 5px; color: #fff;">Secure Access</h2>
+                <p style="color: #888; font-size: 14px; margin-bottom: 25px;">Enter admin password to access portal</p>
+                
+                <input type="password" id="adminPassword" placeholder="Password..." autocomplete="off">
+                <button onclick="startLogin()" class="btn-neon" style="width: 100%; margin-top: 15px; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Login</button>
+            </div>
+
+            <!-- ভেরিফাইং অ্যানিমেশন (শুরুতে লুকানো থাকবে) -->
+            <div id="verify-section" style="display: none;">
+                <h3 style="color: #fff; margin-bottom: 5px;">Verifying...</h3>
+                <p style="color: #888; font-size: 12px; margin-bottom: 25px;">Securely checking your credentials.</p>
+                
+                <div class="circular-progress">
+                    <span class="progress-value">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- মূল ড্যাশবোর্ড -->
+    <div id="dashboard" class="page-container">
+        <div class="dashboard-wrapper">
+            
+            <!-- সাইডবার মেনু -->
+            <div class="sidebar">
+                <div class="sidebar-header"><i class="fa-solid fa-shield-halved"></i> এডমিন পোর্টাল</div>
+                <div class="sidebar-menu">
+                    <div class="menu-item active" id="menu-overview" onclick="switchPanel('overviewPanel', 'menu-overview')"><i class="fa-solid fa-chart-pie"></i> ওভারভিউ</div>
+                    <div class="menu-item" id="menu-students" onclick="switchPanel('studentsPanel', 'menu-students')"><i class="fa-solid fa-users"></i> ছাত্রছাত্রী ডেটাবেস</div>
+                    <div class="menu-item" id="menu-teachers" onclick="switchPanel('teachersPanel', 'menu-teachers')"><i class="fa-solid fa-chalkboard-user"></i> শিক্ষক মণ্ডলী</div>
+                    <div class="menu-item" id="menu-fees" onclick="switchPanel('feesPanel', 'menu-fees')"><i class="fa-solid fa-file-invoice"></i> ফিজ ও পেমেন্ট</div>
+                    <div class="menu-item" id="menu-settings" onclick="switchPanel('settingsPanel', 'menu-settings')"><i class="fa-solid fa-gear"></i> সেটিংস (থিম)</div>
+                </div>
+                <div class="menu-item" onclick="logout()" style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; color: #ef4444;">
+                    <i class="fa-solid fa-power-off"></i> লগ আউট
+                </div>
+            </div>
+
+            <div class="main-panel">
+               <div class="topbar">
+                    <h3 style="color: black; text-shadow: 1px 1px 2px white; margin-right: auto;">কোটালপুর মধুসূদন হাই স্কুল</h3>
+                    
+                    <!-- নতুন ইউজার লগইন ও রেজিস্টার বাটন -->
+                    <div class="user-auth-buttons" style="margin-right: 20px; display: flex; gap: 10px;">
+                        <button class="btn-auth-outline" onclick="openUserAuth('login')">লগইন</button>
+                        <button class="btn-auth-fill" onclick="openUserAuth('register')">রেজিস্টার</button>
+                    </div>
+
+                    <div class="search-bar" style="margin-right: 30px;">
+                        <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
+                        <input type="text" id="searchInput" onkeyup="searchStudent()" placeholder="স্টুডেন্ট আইডি বা নাম খুঁজুন...">
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="user-info"><h4>Rudra Sardar</h4></div>
+                        <img src="https://ui-avatars.com/api/?name=Rudra+Sardar&background=3b82f6&color=fff" alt="Admin">
+                    </div>
+                </div>
+
+                <!-- লাইভ নোটিশ বোর্ড -->
+                <div id="liveNoticeBar" style="display: none; background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); color: #00ffff; padding: 8px 15px; font-size: 14px; font-weight: bold; border-bottom: 1px solid #00ffff;">
+                    <marquee id="liveNoticeText" scrollamount="6"></marquee>
+                </div>
+
+                <div class="content-area">
+                    
+                    <!-- প্যানেল ১: ওভারভিউ -->
+                    <div id="overviewPanel" class="panel-section active">
+                        <h2 style="margin-bottom: 25px; color: var(--heading-color); font-size: 24px;">ড্যাশবোর্ড ওভারভিউ</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;"><i class="fa-solid fa-user-graduate"></i></div>
+                                <div class="stat-details"><h3 id="main-student">0</h3><p style="color: var(--table-text);">মোট ছাত্রছাত্রী</p></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #f0fdf4; color: #22c55e;"><i class="fa-solid fa-check-to-slot"></i></div>
+                                <div class="stat-details"><h3><span id="attendance-counter">0%</span></h3><p style="color: var(--table-text);">আজকের উপস্থিতি</p></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                                <div class="stat-details"><h3>৳ 25,400</h3><p style="color: var(--table-text);">আজকের কালেকশন</p></div>
+                            </div>
+                        </div>
+
+                       <!-- চার্ট ঠিক জায়গায় বসানো হয়েছে -->
+                            <div class="chart-container" style="background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                <h3 style="color: var(--heading-color); margin-bottom: 20px; font-size: 18px;">মাসিক ফিজ কালেকশন (2026)</h3>
+                                
+                                <!-- এই ডিভটা চার্টকে কোনোভাবেই বড় হতে দেবে্বা না -->
+                                <div style="position: relative; height: 250px; width: 100%;">
+                                    <canvas id="feesChart"></canvas>
+                                </div>
+                            </div>
+
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h2>সাম্প্রতিক ভর্তি তালিকা</h2>
+                                <button class="btn-sm" onclick="openModal()"><i class="fa-solid fa-plus"></i> নতুন স্টুডেন্ট</button>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr><th>রোল নং</th><th>ছাত্র/ছাত্রীর নাম</th><th>শ্রেণি / বিভাগ</th><th>অ্যাকশন</th></tr>
+                                </thead>
+                                <tbody id="studentTableBody">
+                                    <tr><td>#ST-2026-01</td><td>অয়ন মুখার্জী</td><td>একাদশ (বিজ্ঞান)</td><td><button class="btn-delete" onclick="deleteStudent(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                                    <tr><td>#ST-2026-02</td><td>শ্রেয়া দাস</td><td>একাদশ (কলা)</td><td><button class="btn-delete" onclick="deleteStudent(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- নতুন ভিডিও সেকশন (তোমার নিজের লোকাল ভিডিওর জন্য) -->
+                        <div class="video-container" style="background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); margin-top: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                            <h3 style="color: var(--heading-color); margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 10px;">
+                                <i class="fa-brands fa-youtube" style="color: #ef4444; font-size: 24px;"></i> 
+                                সাম্প্রতিক কার্যক্রম (ভিডিও গ্যালারি)
+                            </h3>
+                            
+                            <div class="video-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                                
+                                <!-- প্রথম লোকাল ভিডিও -->
+                                <div class="video-card" style="background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 16/9; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                                    <!-- controls অ্যাড করা হলো সাউন্ডের জন্য এবং object-fit: contain করা হলো -->
+                                    <video width="100%" height="100%" autoplay loop muted controls playsinline style="object-fit: contain; position: absolute; top: 0; left: 0;">
+                                        <source src="video1.mp4" type="video/mp4">
+                                    </video>
+                                </div>
+
+                                <!-- দ্বিতীয় লোকাল ভিডিও -->
+                                <div class="video-card" style="background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 17/9; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                                    <video width="100%" height="100%" autoplay loop muted controls playsinline style="object-fit: contain; position: absolute; top: 0; left: 0;">
+                                        <source src="video2.mp4" type="video/mp4">
+                                    </video>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!-- ভিডিও সেকশন শেষ -->
+
+                    </div>
+
+                    <!-- প্যানেল ২: ছাত্রছাত্রী ডেটাবেস -->
+                    <div id="studentsPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px;">ছাত্রছাত্রী ডেটাবেস (2026 সেশন)</h2>
+                            <span style="background: #22c55e; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 14px;">মোট ছাত্রছাত্রী:<span id="dbcounter">0</span></span>
+                        </div>
+                        
+                        <div class="table-container" style="height: calc(100vh - 270px); overflow-y: auto; padding: 0;">
+                            <table id="studentDataTable" style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background: var(--card-bg); box-shadow: 0 2px 4px rgba(0,0,0,0.05); z-index: 10;">
+                                    <tr>
+                                        <th style="padding: 15px;">রোল নং</th>
+                                        <th style="padding: 15px;">ছাত্র/ছাত্রীর নাম</th>
+                                        <th style="padding: 15px;">লিঙ্গ</th>
+                                        <th style="padding: 15px;">বয়স</th>
+                                        <th style="padding: 15px;">শ্রেণি ও বিভাগ</th>
+                                        <th style="padding: 15px;">অভিভাবকের নম্বর</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullStudentDatabase">
+                                    <!-- জাভাস্ক্রিপ্ট নামগুলো এখানে বসাবে -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        
+                        <div style="padding: 15px; text-align: center; color: var(--table-text); background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>দেখাচ্ছে 1 থেকে 1,240 জন (সম্পূর্ণ ডেটাবেস)</span>
+                            <div>
+                                <button class="btn-sm" style="background: #16a34a;" onclick="exportTableToExcel('studentDataTable', 'School_Students_Data')">
+                                    <i class="fa-solid fa-file-excel"></i> এক্সেলে ডাউনলোড করুন
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- প্যানেল ৩: শিক্ষক মণ্ডলী ও স্টাফ -->
+                    <div id="teachersPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px;">শিক্ষক মণ্ডলী ও স্টাফ তালিকা</h2>
+                            <span style="background: #3b82f6; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 14px;">মোট স্টাফ: 40 জন</span>
+                        </div>
+                        
+                        <div class="table-container" style="height: calc(100vh - 200px); overflow-y: auto; padding: 0;">
+                            <table style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background: var(--card-bg); box-shadow: 0 2px 4px rgba(0,0,0,0.05); z-index: 10;">
+                                    <tr>
+                                        <th style="padding: 15px;">ক্রমিক নং</th>
+                                        <th style="padding: 15px;">নাম</th>
+                                        <th style="padding: 15px;">লিঙ্গ</th>
+                                        <th style="padding: 15px;">বয়স</th>
+                                        <th style="padding: 15px;">বিষয় / পদ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>সুব্রত বিশ্বাস</td><td>পুরুষ</td><td>58</td><td style="font-weight: bold; color: #3b82f6;">প্রধান শিক্ষক</td></tr>
+                                    <tr><td>2</td><td>সুমিত ব্যানার্জী</td><td>পুরুষ</td><td>45</td><td>ইতিহাস</td></tr>
+                                    <tr><td>3</td><td>অনিতা সেন</td><td>মহিলা</td><td>38</td><td>ভূগোল</td></tr>
+                                    <tr><td>4</td><td>রাহুল চ্যাটার্জী</td><td>পুরুষ</td><td>42</td><td>শিক্ষাবিজ্ঞান</td></tr>
+                                    <tr><td>5</td><td>প্রিয়াঙ্কা দাস</td><td>মহিলা</td><td>35</td><td>রাষ্ট্রবিজ্ঞান</td></tr>
+                                    <tr><td>6</td><td>অরিন্দম ঘোষ</td><td>পুরুষ</td><td>50</td><td>বাংলা</td></tr>
+                                    <tr><td>7</td><td>সুজাতা মিত্র</td><td>মহিলা</td><td>29</td><td>ইংরেজি</td></tr>
+                                    <tr><td>8</td><td>বিকাশ রায়</td><td>পুরুষ</td><td>48</td><td>গণিত</td></tr>
+                                    <tr><td>9</td><td>নূপুর বসু</td><td>মহিলা</td><td>31</td><td>ভৌতবিজ্ঞান</td></tr>
+                                    <tr><td>10</td><td>রতন হালদার</td><td>পুরুষ</td><td>55</td><td>জীবনবিজ্ঞান</td></tr>
+                                    <tr><td>11</td><td>সমীর দাস</td><td>পুরুষ</td><td>36</td><td>ইতিহাস</td></tr>
+                                    <tr><td>12</td><td>বর্ণালী দত্ত</td><td>মহিলা</td><td>41</td><td>ভূগোল</td></tr>
+                                    <tr><td>13</td><td>তপন কুমার পাল</td><td>পুরুষ</td><td>52</td><td>সংস্কৃত</td></tr>
+                                    <tr><td>14</td><td>শ্রেয়া মুখার্জী</td><td>মহিলা</td><td>28</td><td>শিক্ষাবিজ্ঞান</td></tr>
+                                    <tr><td>15</td><td>কাঞ্চন মল্লিক</td><td>পুরুষ</td><td>34</td><td>রাষ্ট্রবিজ্ঞান</td></tr>
+                                    <tr><td>16</td><td>রিয়া সাহা</td><td>মহিলা</td><td>30</td><td>দর্শন (Philosophy)</td></tr>
+                                    <tr><td>17</td><td>অয়ন চক্রবর্তী</td><td>পুরুষ</td><td>44</td><td>শারীরিক শিক্ষা (Sports)</td></tr>
+                                    <tr><td>18</td><td>রেশমি কর</td><td>মহিলা</td><td>37</td><td>কম্পিউটার অ্যাপ্লিকেশন</td></tr>
+                                    <tr><td>19</td><td>মৌমিতা পাল</td><td>মহিলা</td><td>32</td><td>বাংলা</td></tr>
+                                    <tr><td>20</td><td>দীপক কর্মকার</td><td>পুরুষ</td><td>46</td><td>ইংরেজি</td></tr>
+                                    <tr><td>21</td><td>অরুন্ধতী রায়</td><td>মহিলা</td><td>51</td><td>গণিত</td></tr>
+                                    <tr><td>22</td><td>প্রদীপ গুহ</td><td>পুরুষ</td><td>39</td><td>অর্থনীতি (Economics)</td></tr>
+                                    <tr><td>23</td><td>নীলাঞ্জনা সেন</td><td>মহিলা</td><td>43</td><td>পরিবেশ বিদ্যা</td></tr>
+                                    <tr><td>24</td><td>সুকান্ত ভট্টাচার্য</td><td>পুরুষ</td><td>27</td><td>ইতিহাস</td></tr>
+                                    <tr><td>25</td><td>অন্বেষা মিশ্র</td><td>মহিলা</td><td>33</td><td>ভূগোল</td></tr>
+                                    <tr><td>26</td><td>কুণাল দেবনাথ</td><td>পুরুষ</td><td>47</td><td>হিসাববিজ্ঞান (Commerce)</td></tr>
+                                    <tr><td>27</td><td>তানিয়া ঘোষ</td><td>মহিলা</td><td>26</td><td>শিক্ষাবিজ্ঞান</td></tr>
+                                    <tr><td>28</td><td>মানব সরকার</td><td>পুরুষ</td><td>53</td><td>রাষ্ট্রবিজ্ঞান</td></tr>
+                                    <tr><td>29</td><td>রিমি দাস</td><td>মহিলা</td><td>31</td><td>বাংলা</td></tr>
+                                    <tr><td>30</td><td>জয়ন্ত বোস</td><td>পুরুষ</td><td>49</td><td>ইংরেজি</td></tr>
+                                    <tr><td>31</td><td>স্বাতী চ্যাটার্জী</td><td>মহিলা</td><td>35</td><td>গণিত</td></tr>
+                                    <tr><td>32</td><td>কৌশিক সেন</td><td>পুরুষ</td><td>38</td><td>ভৌতবিজ্ঞান</td></tr>
+                                    <tr><td>33</td><td>তৃণা দাস</td><td>মহিলা</td><td>42</td><td>জীবনবিজ্ঞান</td></tr>
+                                    <tr><td>34</td><td>অমিত কুমার</td><td>পুরুষ</td><td>54</td><td>লাইব্রেরিয়ান</td></tr>
+                                    <tr><td>35</td><td>শঙ্কর শীল</td><td>পুরুষ</td><td>45</td><td>হেড ক্লার্ক</td></tr>
+                                    <tr><td>36</td><td>নবনীতা গুহ</td><td>মহিলা</td><td>29</td><td>অফিস ক্লার্ক</td></tr>
+                                    <tr><td>37</td><td>মাধব দাস</td><td>পুরুষ</td><td>36</td><td>ল্যাব অ্যাসিস্ট্যান্ট</td></tr>
+                                    <tr><td>38</td><td>কবিতা রায়</td><td>মহিলা</td><td>50</td><td>গ্রুপ-ডি স্টাফ</td></tr>
+                                    <tr><td>39</td><td>সঞ্জয় বাগদী</td><td>পুরুষ</td><td>42</td><td>গ্রুপ-ডি স্টাফ</td></tr>
+                                    <tr><td>40</td><td>রঞ্জিত বাউড়ি</td><td>পুরুষ</td><td>41</td><td>নিরাপত্তা রক্ষী (Security)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- প্যানেল ৪: ফিজ ও পেমেন্ট -->
+                    <div id="feesPanel" class="panel-section">
+                        <h2 style="color: var(--heading-color); font-size: 24px;">ফিজ ও পেমেন্ট হিস্ট্রি</h2>
+                        <div class="construction-box">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            <h2>পেমেন্ট গেটওয়ে</h2>
+                            <p style="color: var(--table-text);">অনলাইন ফি কালেকশন সিস্টেম ডেভেলপমেন্টের অধীনে আছে।</p>
+                        </div>
+                    </div>
+
+                    <!-- প্যানেল ৫: সেটিংস ও থিম -->
+                    <div id="settingsPanel" class="panel-section">
+                        <h2 style="margin-bottom: 10px; color: var(--heading-color); font-size: 24px;"><i class="fa-solid fa-palette"></i> সিস্টেম থিম সেটিংস</h2>
+                        <p style="color: var(--table-text); margin-bottom: 30px;">আপনার পছন্দ অনুযায়ী ওয়েবসাইটের লুক পরিবর্তন করুন.</p>
+                        <div class="theme-grid">
+                            <div class="theme-card" onclick="changeTheme('light')"><i class="fa-regular fa-sun" style="color: #f59e0b;"></i><h3>লাইট মোড</h3></div>
+                            <div class="theme-card" onclick="changeTheme('dark')"><i class="fa-solid fa-moon" style="color: #6366f1;"></i><h3>ডার্ক মোড</h3></div>
+                            <div class="theme-card" onclick="changeTheme('blue')"><i class="fa-solid fa-droplet" style="color: #0ea5e9;"></i><h3>স্কাই ব্লু মোড</h3></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- নতুন স্টুডেন্ট যোগ করার ফর্ম -->
+    <div id="studentModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center;">
+        <div style="background: var(--card-bg); padding: 30px; border-radius: 15px; width: 500px; position: relative;">
+            <i class="fa-solid fa-xmark" onclick="closeModal()" style="position: absolute; top: 20px; right: 20px; font-size: 20px; cursor: pointer; color: var(--table-text);"></i>
+            <h2 style="margin-bottom: 20px; color: var(--heading-color);"><i class="fa-solid fa-user-plus" style="color: #3b82f6;"></i> নতুন স্টুডেন্ট ফর্ম</h2>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: var(--heading-color); font-weight: bold;">সম্পূর্ণ নাম</label>
+                <input type="text" id="studentName" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 6px; outline: none;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: var(--heading-color); font-weight: bold;">বিভাগ / সাবজেক্ট</label>
+                <select id="studentSubject" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 6px; outline: none;">
+                    <option value="ইতিহাস ও ভূগোল">ইতিহাস ও ভূগোল</option>
+                    <option value="বিজ্ঞান বিভাগ (Science)">বিজ্ঞান বিভাগ (Science)</option>
+                    <option value="বাণিজ্য বিভাগ (Commerce)">বাণিজ্য বিভাগ (Commerce)</option>
+                </select>
+            </div>
+            <button onclick="saveStudent()" style="background: #3b82f6; color: white; width: 100%; padding: 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px;">ডেটা সেভ করুন</button>
+        </div>
+    </div>
+
+    <!-- হাই-লেভেল সাইবারনেটিক HUD ঘড়ি -->
+    <div class="hud-clock-wrapper">
+        <div class="hud-top-dec">
+            <div><span class="hud-dot"></span> SYSTEM.ONLINE</div>
+            <div class="hud-ms-container">MS: <span id="hud-msec" class="fast-ms">000</span></div>
+        </div>
+        
+        <div class="hud-time-display">
+            <span id="hud-hr">00</span><span class="hud-blink">:</span><span id="hud-min">00</span><span class="hud-blink">:</span><span id="hud-sec" class="hud-sec-text">00</span>
+            <span id="hud-ampm" class="hud-ampm-text">AM</span>
+        </div>
+        
+        <div class="hud-sec-track">
+            <div id="hud-sec-fill" class="hud-sec-fill"></div>
+        </div>
+        
+        <div id="hud-date" class="hud-date-display">Date Loading...</div>
+    </div>
+
+    <!-- তোমার আলাদা করা JS ফাইল -->
+    <script src="script.js"></script>
+
+    <!-- ইউজার লগইন ও রেজিস্টার পপ-আপ ফর্ম -->
+    <div id="userAuthModal" class="auth-overlay" style="display: none;">
+        <div class="auth-box">
+            <i class="fa-solid fa-xmark close-auth" onclick="closeUserAuth()"></i>
+            
+            <!-- লগইন ফর্ম -->
+            <div id="userLoginForm">
+                <h2 style="color: #3b82f6; margin-bottom: 20px;"><i class="fa-solid fa-right-to-bracket"></i> ইউজার লগইন</h2>
+                <input type="text" id="lPhone" class="auth-input" placeholder="আপনার ফোন নম্বর">
+                <input type="password" id="lPass" class="auth-input" placeholder="পাসওয়ার্ড">
+                <button class="auth-btn" onclick="processUserLogin()">লগইন করুন</button>
+                <p class="auth-switch-text">অ্যাকাউন্ট নেই? <span onclick="switchAuthView('register')">নতুন রেজিস্টার করুন</span></p>
+            </div>
+
+            <!-- সাকসেস অ্যানিমেশন (শুরুতে লুকানো থাকবে) -->
+            <div id="successAnimation" style="display: none; text-align: center;">
+                <!-- গুগলের নিজস্ব সেলিব্রেশন অ্যানিমেশন -->
+                <lottie-player src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f389/lottie.json" background="transparent" speed="1" style="width: 200px; height: 200px; margin: 0 auto;" loop autoplay></lottie-player>
+                <h2 id="successText" style="color: #22c55e; margin-top: 10px; text-shadow: 0 0 15px rgba(34, 197, 94, 0.6);">সাকসেসফুল!</h2>
+                <p style="color: #888; font-size: 14px;">ড্যাশবোর্ড লোড হচ্ছে...</p>
+            </div>
+
+            <!-- রেজিস্টার ফর্ম (Visme Bag Animation) -->
+            <div id="userRegisterForm" style="display: none; width: 100%; height: 550px; position: relative;">
+                
+                <!-- তোমার Visme ফর্মের আসল কোড -->
+                <div class="visme_d" data-title="Business Registration Form" data-url="y7poppwx-business-registration-form" data-domain="forms" data-full-page="false" data-min-height="500px" data-form-id="y7poppwx"></div>
+                <script src="https://static-bundles.visme.co/forms/vismeforms-embed.js"></script>
+                
+                <p class="auth-switch-text" style="text-align: center; margin-top: 10px;">আগে থেকেই অ্যাকাউন্ট আছে? <span onclick="switchAuthView('login')">লগইন করুন</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ফিচার ৪: ফ্লোটিং সাপোর্ট বাটন -->
+    <!-- ফিচার ৪: ড্র্যাগেবল ফ্লোটিং সাপোর্ট বাটন -->
+    <button id="floatingSupportBtn" style="position: fixed; bottom: 20px; right: 20px; background: #00ffff; color: #090a0f; border: none; padding: 12px 18px; border-radius: 30px; font-weight: bold; font-size: 14px; cursor: grab; box-shadow: 0 0 15px rgba(0,255,255,0.5); z-index: 9999; touch-action: none; user-select: none;">
+        <i class="fa-solid fa-headset"></i> হেল্প / সাপোর্ট
+    </button>
+
+    <!-- সাপোর্ট টিকিট পপ-আপ মোডাল -->
+    <div id="supportModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; padding: 15px;">
+        <div style="background: #111827; border: 1px solid #00ffff; border-radius: 14px; width: 100%; max-width: 420px; padding: 20px; color: #fff; max-height: 85vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #00ffff; margin: 0;"><i class="fa-solid fa-ticket"></i> স্টুডেন্ট সাপোর্ট টিকিট</h3>
+                <button onclick="closeSupportModal()" style="background: none; border: none; color: #ef4444; font-size: 20px; cursor: pointer;">×</button>
+            </div>
+
+            <input type="text" id="ticketName" placeholder="আপনার নাম লিখুন" style="width: 100%; padding: 10px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; margin-bottom: 10px;">
+            <textarea id="ticketMsg" rows="3" placeholder="আপনার সমস্যা বা প্রশ্ন লিখুন..." style="width: 100%; padding: 10px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; margin-bottom: 10px;"></textarea>
+            <button onclick="submitSupportTicket()" style="width: 100%; padding: 10px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">টিকিট পাঠান</button>
+
+            <h4 style="font-size: 13px; color: #94a3b8; margin-bottom: 8px; border-top: 1px solid #1f2937; padding-top: 10px;">সাম্প্রতিক টিকিট ও অ্যাডমিন রিপ্লাই:</h4>
+            <div id="publicTicketList" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;"></div>
+        </div>
+    </div>
+
+    <!-- ফিচার ৫: গ্লোবাল ইমার্জেন্সি ব্রডকাস্ট পপ-আপ -->
+    <div id="globalBroadcastModal" style="display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.88); backdrop-filter: blur(6px); z-index: 999999; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 2px solid #ef4444; box-shadow: 0 0 35px rgba(239, 68, 68, 0.45); border-radius: 16px; width: 100%; max-width: 440px; padding: 25px; text-align: center; color: #fff;">
+            <div style="width: 60px; height: 60px; margin: 0 auto 15px; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 50%; display: flex; justify-content: center; align-items: center;">
+                <i class="fa-solid fa-bullhorn" style="font-size: 26px; color: #ef4444;"></i>
+            </div>
+            <span style="background: #ef4444; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;">ADMIN BROADCAST</span>
+            <h2 id="broadcastModalTitle" style="color: #f8fafc; font-size: 22px; margin: 12px 0 8px;">জরুরি ঘোষণা</h2>
+            <p id="broadcastModalMsg" style="color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 22px;"></p>
+            <button onclick="acknowledgeBroadcast()" style="width: 100%; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">
+                <i class="fa-solid fa-check-double"></i> আমি দেখেছি (Acknowledge)
+            </button>
+        </div>
+    </div>
+
+</body>
+</html>
