@@ -7,7 +7,7 @@ A modern, real-time **School Management Web Portal & Admin Control App** built a
 ---
 
 ## 🌐 Live Demo
-- **Main School Portal:** [https://rudrasardar91.github.io/School-Admin-Portal/] *(তোমার সঠিক রিপোজিটরি লিংক এখানে বসিয়ে নিও)*
+- **Main School Portal:** [https://rudrasardar91.github.io/School-Admin-Portal/] *(https://github.com/RudraSardar91/School-portal))*
 - **Admin Control App:** https://rudrasardar91.github.io/School-portal/admin.html
 
 ---
