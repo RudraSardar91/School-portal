@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Lottie Animation Engine -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Title & Meta Tags -->
+    <title>Rudra 91 - Professional Admin Portal</title>
+    <meta name="description" content="Rudra 91 - Official Management System for Kotalpur Madhusudan High School. Created by Rudra Sardar.">
+    <meta name="keywords" content="Rudra 91, rudra91, Rudra 91 School Portal, Rudra Sardar, Kotalpur School Admin">
+    <meta name="author" content="Rudra 91">
+    
+    <!-- Google Search Console Verification Tag -->
+    <meta name="google-site-verification" content="f-2SOg1LwPK1k753TgldxwhpySvvRybmpAIssuEP0vA" />
+
+    <!-- Fonts & Icons (FontAwesome & Google Fonts) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase Realtime Database -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Maintenance Lock Screen -->
+    <div id="maintenanceOverlay" style="display: none; position: fixed; inset: 0; background: #090a0f; z-index: 9999999; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: #fff;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 65px; color: #ef4444; margin-bottom: 20px;"></i>
+        <h1 style="color: #ef4444 !important; font-size: 30px; margin-bottom: 10px;">WEBSITE LOCKED</h1>
+        <p style="color: #94a3b8; font-size: 16px;">System update in progress. Please try again shortly.</p>
+        <p style="color: #00ffff; font-size: 13px; margin-top: 20px;">— Admin Control (Rudra 91)</p>
+    </div>
+
+    <!-- Gaming Loading Screen -->
+    <div id="cyber-preloader">
+      <div class="loader-text">SYSTEM LOADING...</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <div id="loader"><div class="spinner"></div><h2>Checking system...</h2></div>
+
+    <!-- Landing Page (Login) -->
+    <div id="landing" class="page-container active">
+        <div class="login-box" id="loginContainer">
+            <div id="input-section">
+                <h2 style="margin-bottom: 5px; color: #fff;">Secure Access</h2>
+                <p style="color: #888; font-size: 14px; margin-bottom: 25px;">Enter admin password to access portal</p>
+                
+                <input type="password" id="adminPassword" placeholder="Password..." autocomplete="off">
+                <button onclick="startLogin()" class="btn-neon" style="width: 100%; margin-top: 15px; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Login</button>
+            </div>
+
+            <!-- Verifying Animation -->
+            <div id="verify-section" style="display: none;">
+                <h3 style="color: #fff; margin-bottom: 5px;">Verifying...</h3>
+                <p style="color: #888; font-size: 12px; margin-bottom: 25px;">Securely checking your credentials.</p>
+                
+                <div class="circular-progress">
+                    <span class="progress-value">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="page-container">
+        <div class="dashboard-wrapper">
+            
+            <!-- Sidebar Menu -->
+            <div class="sidebar">
+                <div class="sidebar-header"><i class="fa-solid fa-shield-halved"></i> Admin Portal</div>
+                <div class="sidebar-menu">
+                    <div class="menu-item active" id="menu-overview" onclick="switchPanel('overviewPanel', 'menu-overview')"><i class="fa-solid fa-chart-pie"></i> Overview</div>
+                    <div class="menu-item" id="menu-students" onclick="switchPanel('studentsPanel', 'menu-students')"><i class="fa-solid fa-users"></i> Student Database</div>
+                    <div class="menu-item" id="menu-teachers" onclick="switchPanel('teachersPanel', 'menu-teachers')"><i class="fa-solid fa-chalkboard-user"></i> Faculty & Staff</div>
+                    <div class="menu-item" id="menu-fees" onclick="switchPanel('feesPanel', 'menu-fees')"><i class="fa-solid fa-file-invoice"></i> Fees & Payments</div>
+                    <div class="menu-item" id="menu-gallery" onclick="switchPanel('galleryPanel', 'menu-gallery')"><i class="fa-solid fa-photo-film"></i> Activities (Gallery)</div>
+                    <div class="menu-item" id="menu-idcard" onclick="switchPanel('idCardPanel', 'menu-idcard')"><i class="fa-solid fa-id-card"></i> Student ID Card</div>
+                    <div class="menu-item" id="menu-settings" onclick="switchPanel('settingsPanel', 'menu-settings')"><i class="fa-solid fa-gear"></i> Settings (Theme)</div>
+                </div>
+                <div class="menu-item" onclick="logout()" style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; color: #ef4444;">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </div>
+            </div>
+
+            <div class="main-panel">
+               <div class="topbar">
+                    <h3 style="color: black; text-shadow: 1px 1px 2px white; margin-right: auto;">Kotalpur Madhusudan High School</h3>
+                    
+                    <!-- User Login & Register Buttons -->
+                    <div id="authButtonsArea" class="user-auth-buttons" style="margin-right: 20px; display: flex; gap: 10px; align-items: center;">
+                        <button class="btn-auth-outline" onclick="openUserAuth('login')">Login</button>
+                        <button class="btn-auth-fill" onclick="openUserAuth('register')">Register</button>
+                    </div>
+
+                    <div class="search-bar" style="margin-right: 30px;">
+                        <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
+                        <input type="text" id="searchInput" onkeyup="searchStudent()" placeholder="Search Student ID or Name...">
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="user-info"><h4>Rudra Sardar</h4></div>
+                        <img src="https://ui-avatars.com/api/?name=Rudra+Sardar&background=3b82f6&color=fff" alt="Admin">
+                    </div>
+                </div>
+
+                <!-- Live Notice Board -->
+                <div id="liveNoticeBar" style="display: none; background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); color: #00ffff; padding: 8px 15px; font-size: 14px; font-weight: bold; border-bottom: 1px solid #00ffff;">
+                    <marquee id="liveNoticeText" scrollamount="6"></marquee>
+                </div>
+
+                <div class="content-area">
+                    
+                    <!-- Panel 1: Overview -->
+                    <div id="overviewPanel" class="panel-section active">
+                        <h2 style="margin-bottom: 25px; color: var(--heading-color); font-size: 24px;">Dashboard Overview</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;"><i class="fa-solid fa-user-graduate"></i></div>
+                                <div class="stat-details"><h3 id="main-student">0</h3><p style="color: var(--table-text);">Total Students</p></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #f0fdf4; color: #22c55e;"><i class="fa-solid fa-check-to-slot"></i></div>
+                                <div class="stat-details"><h3><span id="attendance-counter">0%</span></h3><p style="color: var(--table-text);">Today's Attendance</p></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                               <div class="stat-details"><h3>₹ <span id="today-collection">25,400</span></h3><p style="color: var(--table-text);">Today's Collection</p></div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Fees Chart -->
+                        <div class="chart-container" style="background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                            <h3 style="color: var(--heading-color); margin-bottom: 20px; font-size: 18px;">Monthly Fees Collection (<span id="chartYear">2026</span>)</h3>
+                            
+                            <div style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="feesChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h2>Recent Admissions</h2>
+                                <button class="btn-sm" onclick="openModal()"><i class="fa-solid fa-plus"></i> New Student</button>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr><th>Roll No</th><th>Student Name</th><th>Class / Stream</th><th>Action</th></tr>
+                                </thead>
+                                <tbody id="studentTableBody">
+                                    <tr><td>#ST-2026-01</td><td>Ayan Mukherjee</td><td>Class XI (Science)</td><td><button class="btn-delete" onclick="deleteStudent(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                                    <tr><td>#ST-2026-02</td><td>Shreya Das</td><td>Class XI (Arts)</td><td><button class="btn-delete" onclick="deleteStudent(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                            
+                        
+
+                    </div>
+
+                    <!-- Panel 2: Student Database -->
+                    <div id="studentsPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px;">Student Database (2026 Session)</h2>
+                            <span style="background: #22c55e; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 14px;">Total Students: <span id="dbcounter">1240</span></span>
+                        </div>
+                        
+                        <div class="table-container" style="height: calc(100vh - 270px); overflow-y: auto; padding: 0;">
+                            <table id="studentDataTable" style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background: var(--card-bg); box-shadow: 0 2px 4px rgba(0,0,0,0.05); z-index: 10;">
+                                    <tr>
+                                        <th style="padding: 15px;">Roll No</th>
+                                        <th style="padding: 15px;">Student Name</th>
+                                        <th style="padding: 15px;">Gender</th>
+                                        <th style="padding: 15px;">Age</th>
+                                        <th style="padding: 15px;">Class & Stream</th>
+                                        <th style="padding: 15px;">Guardian Contact</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullStudentDatabase">
+                                    <!-- Populated dynamically by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div style="padding: 15px; text-align: center; color: var(--table-text); background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Showing 1 to 1,240 entries (Full Database)</span>
+                            <div>
+                                <button class="btn-sm" style="background: #16a34a;" onclick="exportTableToExcel('studentDataTable', 'School_Students_Data')">
+                                    <i class="fa-solid fa-file-excel"></i> Export to Excel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Faculty & Staff -->
+                    <div id="teachersPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px;">Faculty & Staff Directory</h2>
+                            <span style="background: #3b82f6; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 14px;">Total Staff: 40</span>
+                        </div>
+                        
+                        <div class="table-container" style="height: calc(100vh - 200px); overflow-y: auto; padding: 0;">
+                            <table style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background: var(--card-bg); box-shadow: 0 2px 4px rgba(0,0,0,0.05); z-index: 10;">
+                                    <tr>
+                                        <th style="padding: 15px;">Sl. No</th>
+                                        <th style="padding: 15px;">Name</th>
+                                        <th style="padding: 15px;">Gender</th>
+                                        <th style="padding: 15px;">Age</th>
+                                        <th style="padding: 15px;">Subject / Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>Subrata Biswas</td><td>Male</td><td>58</td><td style="font-weight: bold; color: #3b82f6;">Headmaster</td></tr>
+                                    <tr><td>2</td><td>Sumit Banerjee</td><td>Male</td><td>45</td><td>History</td></tr>
+                                    <tr><td>3</td><td>Anita Sen</td><td>Female</td><td>38</td><td>Geography</td></tr>
+                                    <tr><td>4</td><td>Rahul Chatterjee</td><td>Male</td><td>42</td><td>Education</td></tr>
+                                    <tr><td>5</td><td>Priyanka Das</td><td>Female</td><td>35</td><td>Political Science</td></tr>
+                                    <tr><td>6</td><td>Arindam Ghosh</td><td>Male</td><td>50</td><td>Bengali</td></tr>
+                                    <tr><td>7</td><td>Sujata Mitra</td><td>Female</td><td>29</td><td>English</td></tr>
+                                    <tr><td>8</td><td>Bikash Roy</td><td>Male</td><td>48</td><td>Mathematics</td></tr>
+                                    <tr><td>9</td><td>Nupur Basu</td><td>Female</td><td>31</td><td>Physical Science</td></tr>
+                                    <tr><td>10</td><td>Ratan Halder</td><td>Male</td><td>55</td><td>Life Science</td></tr>
+                                    <tr><td>11</td><td>Samir Das</td><td>Male</td><td>36</td><td>History</td></tr>
+                                    <tr><td>12</td><td>Barnali Dutta</td><td>Female</td><td>41</td><td>Geography</td></tr>
+                                    <tr><td>13</td><td>Tapan Kumar Pal</td><td>Male</td><td>52</td><td>Sanskrit</td></tr>
+                                    <tr><td>14</td><td>Shreya Mukherjee</td><td>Female</td><td>28</td><td>Education</td></tr>
+                                    <tr><td>15</td><td>Kanchan Mallick</td><td>Male</td><td>34</td><td>Political Science</td></tr>
+                                    <tr><td>16</td><td>Riya Saha</td><td>Female</td><td>30</td><td>Philosophy</td></tr>
+                                    <tr><td>17</td><td>Ayan Chakraborty</td><td>Male</td><td>44</td><td>Physical Education (Sports)</td></tr>
+                                    <tr><td>18</td><td>Reshmi Kar</td><td>Female</td><td>37</td><td>Computer Applications</td></tr>
+                                    <tr><td>19</td><td>Moumita Pal</td><td>Female</td><td>32</td><td>Bengali</td></tr>
+                                    <tr><td>20</td><td>Dipak Karmakar</td><td>Male</td><td>46</td><td>English</td></tr>
+                                    <tr><td>21</td><td>Arundhati Roy</td><td>Female</td><td>51</td><td>Mathematics</td></tr>
+                                    <tr><td>22</td><td>Pradip Guha</td><td>Male</td><td>39</td><td>Economics</td></tr>
+                                    <tr><td>23</td><td>Nilanjana Sen</td><td>Female</td><td>43</td><td>Environmental Studies</td></tr>
+                                    <tr><td>24</td><td>Sukanta Bhattacharya</td><td>Male</td><td>27</td><td>History</td></tr>
+                                    <tr><td>25</td><td>Anwesha Mishra</td><td>Female</td><td>33</td><td>Geography</td></tr>
+                                    <tr><td>26</td><td>Kunal Debnath</td><td>Male</td><td>47</td><td>Accountancy (Commerce)</td></tr>
+                                    <tr><td>27</td><td>Tania Ghosh</td><td>Female</td><td>26</td><td>Education</td></tr>
+                                    <tr><td>28</td><td>Manab Sarkar</td><td>Male</td><td>53</td><td>Political Science</td></tr>
+                                    <tr><td>29</td><td>Rimi Das</td><td>Female</td><td>31</td><td>Bengali</td></tr>
+                                    <tr><td>30</td><td>Jayanta Bose</td><td>Male</td><td>49</td><td>English</td></tr>
+                                    <tr><td>31</td><td>Swati Chatterjee</td><td>Female</td><td>35</td><td>Mathematics</td></tr>
+                                    <tr><td>32</td><td>Kaushik Sen</td><td>Male</td><td>38</td><td>Physical Science</td></tr>
+                                    <tr><td>33</td><td>Trina Das</td><td>Female</td><td>42</td><td>Life Science</td></tr>
+                                    <tr><td>34</td><td>Amit Kumar</td><td>Male</td><td>54</td><td>Librarian</td></tr>
+                                    <tr><td>35</td><td>Shankar Shil</td><td>Male</td><td>45</td><td>Head Clerk</td></tr>
+                                    <tr><td>36</td><td>Nabanita Guha</td><td>Female</td><td>29</td><td>Office Clerk</td></tr>
+                                    <tr><td>37</td><td>Madhab Das</td><td>Male</td><td>36</td><td>Lab Assistant</td></tr>
+                                    <tr><td>38</td><td>Kabita Roy</td><td>Female</td><td>50</td><td>Group-D Staff</td></tr>
+                                    <tr><td>39</td><td>Sanjay Bagdi</td><td>Male</td><td>42</td><td>Group-D Staff</td></tr>
+                                    <tr><td>40</td><td>Ranjit Bauri</td><td>Male</td><td>41</td><td>Security Guard</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                   <!-- Panel 4: Fees & Payments -->
+                    <div id="feesPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px; margin: 0;">
+                                <i class="fa-solid fa-file-invoice-dollar" style="color: #3b82f6;"></i> Online Fee Payment Portal
+                            </h2>
+                            <span style="background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #22c55e; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 12px;">
+                                <i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Secured (Demo)
+                            </span>
+                        </div>
+
+                        <!-- Step 1: Student Roll Number Lookup -->
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);">
+                            <h3 style="color: var(--heading-color); font-size: 16px; margin-bottom: 12px;">
+                                <i class="fa-solid fa-magnifying-glass" style="color: #3b82f6;"></i> Step 1: Fetch Student Fee Record
+                            </h3>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <input type="text" id="feeRollInput" placeholder="Enter Roll No (e.g., 0001 or #ST-2026-0001)" style="flex: 1; min-width: 220px; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 8px; outline: none;">
+                                <button onclick="fetchStudentForFee()" style="background: #3b82f6; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                    <i class="fa-solid fa-bolt"></i> Fetch Details
+                                </button>
+                            </div>
+                            <p id="feeLookupError" style="color: #ef4444; font-size: 13px; margin-top: 8px; display: none;"></p>
+                        </div>
+
+                        <!-- Step 2: Student Info + Itemized Fee Structure (Hidden until fetched) -->
+                        <div id="feeDetailsCard" style="display: none; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 22px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); margin-bottom: 18px;">
+                                <div><small style="color: #94a3b8;">Student Name</small><h4 id="feeStName" style="color: var(--heading-color); margin: 4px 0 0;">-</h4></div>
+                                <div><small style="color: #94a3b8;">Roll Number</small><h4 id="feeStRoll" style="color: #3b82f6; margin: 4px 0 0;">-</h4></div>
+                                <div><small style="color: #94a3b8;">Class & Stream</small><h4 id="feeStClass" style="color: var(--heading-color); margin: 4px 0 0;">-</h4></div>
+                                <div><small style="color: #94a3b8;">Guardian Contact</small><h4 id="feeStPhone" style="color: var(--heading-color); margin: 4px 0 0;">-</h4></div>
+                            </div>
+
+                            <h3 style="color: var(--heading-color); font-size: 16px; margin-bottom: 12px;">
+                                <i class="fa-solid fa-list-check" style="color: #22c55e;"></i> Step 2: Select Fee Heads (Session 2026–27)
+                            </h3>
+
+                            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;">
+                                <label style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                    <span><input type="checkbox" class="fee-item-cb" data-name="Monthly Tuition Fee (Dec 2026)" value="1200" checked onchange="calculateTotalFee()">  <b>Monthly Tuition Fee</b> (Dec 2026)</span>
+                                    <b style="color: var(--heading-color);">₹ 1,200</b>
+                                </label>
+                                <label style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                    <span><input type="checkbox" class="fee-item-cb" data-name="Computer & Smart Lab Fee" value="350" checked onchange="calculateTotalFee()">  <b>Computer & Smart Lab Fee</b></span>
+                                    <b style="color: var(--heading-color);">₹ 350</b>
+                                </label>
+                                <label style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                    <span><input type="checkbox" class="fee-item-cb" data-name="Library & Development Fee" value="250" onchange="calculateTotalFee()">  <b>Library & Development Fee</b></span>
+                                    <b style="color: var(--heading-color);">₹ 250</b>
+                                </label>
+                                <label style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                    <span><input type="checkbox" class="fee-item-cb" data-name="Annual Examination Fee" value="400" onchange="calculateTotalFee()">  <b>Annual Examination Fee</b></span>
+                                    <b style="color: var(--heading-color);">₹ 400</b>
+                                </label>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; padding-top: 14px; border-top: 1px dashed var(--border-color);">
+                                <div>
+                                    <small style="color: #94a3b8;">Total Payable Amount (Convenience Fee: ₹0)</small>
+                                    <h2 style="color: #22c55e; margin: 2px 0 0;">₹ <span id="feeTotalDisplay">1,550</span></h2>
+                                </div>
+                                <button onclick="openPaymentGateway()" style="background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; border: none; padding: 14px 28px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(34,197,94,0.35);">
+                                    <i class="fa-solid fa-lock"></i> Proceed to Pay
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Fee Transactions History -->
+                        <div class="table-container">
+                            <div class="table-header">
+                                <h2><i class="fa-solid fa-clock-rotate-left" style="color: #3b82f6;"></i> Recent Fee Transactions</h2>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Receipt No</th>
+                                        <th>Student</th>
+                                        <th>Method</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Receipt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="feeHistoryBody">
+                                    <tr><td colspan="6" style="text-align: center; color: #94a3b8;">No transactions yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Secure Payment Gateway Modal -->
+                    <div id="paymentGatewayModal" style="display: none; position: fixed; inset: 0; background: rgba(5,7,10,0.85); backdrop-filter: blur(6px); z-index: 99999; justify-content: center; align-items: center; padding: 15px;">
+                        <div style="background: #0f172a; border: 1px solid #3b82f6; border-radius: 16px; width: 100%; max-width: 440px; overflow: hidden; color: #fff; box-shadow: 0 0 35px rgba(59,130,246,0.35);">
+                            <!-- Gateway Header -->
+                            <div style="background: linear-gradient(135deg, #1e3a8a, #2563eb); padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 12px; opacity: 0.85;"><i class="fa-solid fa-shield-halved"></i> RudraPay Secure Checkout</div>
+                                    <h3 style="margin: 3px 0 0; font-size: 17px; color: #ffffff !important;">Kotalpur Madhusudan High School</h3>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 18px; font-weight: bold;">₹ <span id="gwAmountDisplay">0</span></div>
+                                    <button onclick="closePaymentGateway()" style="background: none; border: none; color: #fff; font-size: 12px; cursor: pointer; opacity: 0.8;">Cancel ✕</button>
+                                </div>
+                            </div>
+
+                            <!-- Payment Form Body -->
+                            <div id="gwFormBody" style="padding: 20px;">
+                                <!-- Payment Method Tabs -->
+                                <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                                    <button id="tabBtnUpi" onclick="switchPayMethod('upi')" style="flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #3b82f6; background: #3b82f6; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer;"><i class="fa-solid fa-qrcode"></i> UPI</button>
+                                    <button id="tabBtnCard" onclick="switchPayMethod('card')" style="flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer;"><i class="fa-regular fa-credit-card"></i> Card</button>
+                                    <button id="tabBtnBank" onclick="switchPayMethod('netbanking')" style="flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-weight: bold; font-size: 13px; cursor: pointer;"><i class="fa-solid fa-building-columns"></i> Bank</button>
+                                </div>
+
+                                <!-- UPI Tab -->
+                                <div id="payTabUpi">
+                                    <div style="text-align: center; background: #fff; padding: 12px; border-radius: 10px; margin-bottom: 12px;">
+                                        <img id="gwUpiQr" src="" alt="UPI QR" style="width: 130px; height: 130px; display: block; margin: 0 auto;">
+                                        <small style="color: #0f172a; font-weight: bold; display: block; margin-top: 6px;">Scan with GPay / PhonePe / Paytm (Demo QR)</small>
+                                    </div>
+                                    <input type="text" id="gwUpiId" placeholder="Or enter UPI ID (e.g., student@okicici)" style="width: 100%; padding: 11px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none; margin-bottom: 12px;">
+                                </div>
+
+                                <!-- Card Tab -->
+                                <div id="payTabCard" style="display: none;">
+                                    <input type="text" id="gwCardNum" maxlength="19" placeholder="Card Number (XXXX XXXX XXXX XXXX)" style="width: 100%; padding: 11px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none; margin-bottom: 10px;">
+                                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                        <input type="text" id="gwCardExp" maxlength="5" placeholder="MM/YY" style="flex: 1; padding: 11px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none;">
+                                        <input type="password" id="gwCardCvv" maxlength="3" placeholder="CVV" style="flex: 1; padding: 11px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none;">
+                                    </div>
+                                    <input type="text" id="gwCardName" placeholder="Cardholder Name" style="width: 100%; padding: 11px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none; margin-bottom: 12px;">
+                                </div>
+
+                                <!-- Net Banking Tab -->
+                                <div id="payTabNetbanking" style="display: none;">
+                                    <select id="gwBankName" style="width: 100%; padding: 12px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; outline: none; margin-bottom: 12px;">
+                                        <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                                        <option value="HDFC Bank">HDFC Bank</option>
+                                        <option value="ICICI Bank">ICICI Bank</option>
+                                        <option value="Union Bank of India">Union Bank of India</option>
+                                        <option value="Axis Bank">Axis Bank</option>
+                                        <option value="Punjab National Bank">Punjab National Bank</option>
+                                    </select>
+                                </div>
+
+                                <button onclick="processDemoPayment()" style="width: 100%; padding: 13px; background: #22c55e; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer;">
+                                    <i class="fa-solid fa-lock"></i> Pay Now
+                                </button>
+                                <p style="text-align: center; font-size: 11px; color: #64748b; margin-top: 10px;">Portfolio Demo Gateway — No real money is charged.</p>
+                            </div>
+
+                            <!-- Processing State -->
+                            <div id="gwProcessingBody" style="display: none; padding: 40px 20px; text-align: center;">
+                                <div class="spinner" style="margin: 0 auto 15px;"></div>
+                                <h3 id="gwStatusTitle" style="color: #00ffff; margin-bottom: 6px;">Connecting to Bank Server...</h3>
+                                <p id="gwStatusSub" style="color: #94a3b8; font-size: 13px;">Please do not close or refresh this window.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Official Digital Receipt Modal -->
+                    <div id="receiptModal" style="display: none; position: fixed; inset: 0; background: rgba(5,7,10,0.88); backdrop-filter: blur(6px); z-index: 999999; justify-content: center; align-items: center; padding: 15px;">
+                        <div style="background: #fff; color: #0f172a; border-radius: 14px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 25px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+                            <div id="printableReceiptArea">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 15px;">
+                                    <!-- School Emblem Logo -->
+                                    <div style="width: 56px; height: 56px; flex-shrink: 0;">
+                                        <svg viewBox="0 0 100 100" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="50" cy="50" r="46" fill="#eff6ff" stroke="#1e3a8a" stroke-width="5"/>
+                                            <circle cx="50" cy="50" r="39" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2"/>
+                                            <path d="M50 22 L76 34 L50 46 L24 34 Z" fill="#1e3a8a"/>
+                                            <path d="M33 41 V56 C33 62 67 62 67 56 V41 L50 49 Z" fill="#2563eb"/>
+                                            <path d="M28 66 Q50 58 72 66 L72 74 Q50 66 28 74 Z" fill="#d97706"/>
+                                            <text x="50" y="86" font-size="10" font-weight="bold" fill="#1e3a8a" text-anchor="middle" font-family="Arial">WBCHSE</text>
+                                        </svg>
+                                    </div>
+                                    <div style="text-align: left;">
+                                        <h2 style="color: #1e3a8a !important; margin: 0; font-size: 18px; letter-spacing: 0.3px;">KOTALPUR MADHUSUDAN HIGH SCHOOL</h2>
+                                        <p style="margin: 3px 0 0; font-size: 12px; color: #475569;">Recognised by WBBSE & WBCHSE (Govt. Sponsored)</p>
+                                        <p style="margin: 2px 0 0; font-size: 11px; color: #1e3a8a; font-weight: bold;">Official Digital Fee Payment Receipt (Session 2026–27)</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <div>
+                                        <div><b>Receipt No:</b> <span id="rcptNo">-</span></div>
+                                        <div><b>Txn ID:</b> <span id="rcptTxn">-</span></div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div><b>Date:</b> <span id="rcptDate">-</span></div>
+                                        <div><span style="background: #dcfce7; color: #15803d; border: 1px solid #22c55e; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;">✓ PAID</span></div>
+                                    </div>
+                                </div>
+
+                                <div style="font-size: 13px; margin-bottom: 14px; line-height: 1.7;">
+                                    <div><b>Student Name:</b> <span id="rcptName">-</span></div>
+                                    <div><b>Roll Number:</b> <span id="rcptRoll">-</span>  |  <b>Class:</b> <span id="rcptClass">-</span></div>
+                                    <div><b>Payment Mode:</b> <span id="rcptMethod">-</span></div>
+                                </div>
+
+                                <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+                                    <thead>
+                                        <tr style="background: #1e3a8a; color: #fff;">
+                                            <th style="padding: 8px; text-align: left;">Fee Particulars</th>
+                                            <th style="padding: 8px; text-align: right;">Amount (₹)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rcptItemsBody"></tbody>
+                                    <tfoot>
+                                        <tr style="background: #f1f5f9; font-weight: bold;">
+                                            <td style="padding: 10px 8px; border-top: 2px solid #cbd5e1;">Total Amount Paid</td>
+                                            <td style="padding: 10px 8px; text-align: right; border-top: 2px solid #cbd5e1; color: #15803d; font-size: 15px;">₹ <span id="rcptTotal">0</span></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                                <p style="font-size: 11px; color: #64748b; text-align: center; margin-top: 10px;">
+                                    This is a computer-generated digital receipt. No physical signature required.
+                                </p>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-top: 18px;">
+                                <button onclick="printOfficialReceipt()" style="flex: 1; padding: 11px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                    <i class="fa-solid fa-print"></i> Print / Save PDF
+                                </button>
+                                <button onclick="document.getElementById('receiptModal').style.display='none'" style="flex: 1; padding: 11px; background: #e2e8f0; color: #0f172a; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 5: Activities & Media Gallery -->
+                    <div id="galleryPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px;"><i class="fa-solid fa-photo-film" style="color: #3b82f6;"></i> School Activities & Gallery</h2>
+                            <span style="background: #3b82f6; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 13px;">Live Media</span>
+                        </div>
+
+                        <div id="liveGalleryGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                            <p style="color: var(--table-text);">Loading gallery media...</p>
+                        </div>
+                    </div>
+
+                    <!-- Panel: Smart Digital Student ID Card Generator -->
+                    <div id="idCardPanel" class="panel-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                            <h2 style="color: var(--heading-color); font-size: 24px; margin: 0;">
+                                <i class="fa-solid fa-id-card" style="color: #3b82f6;"></i> Smart Digital Student ID Card
+                            </h2>
+                            <span style="background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; color: #3b82f6; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 12px;">
+                                <i class="fa-solid fa-qrcode"></i> QR Verified
+                            </span>
+                        </div>
+
+                        <!-- Controls Box -->
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:5px;">Student Roll Number</label>
+                                    <input type="text" id="idRollInput" placeholder="e.g., 0001 or #ST-2026-0001" style="width: 100%; padding: 11px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 8px; outline: none;">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:5px;">Blood Group</label>
+                                    <select id="idBloodGroup" style="width: 100%; padding: 11px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 8px; outline: none;">
+                                        <option value="O+">O+</option>
+                                        <option value="A+">A+</option>
+                                        <option value="B+">B+</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B-">B-</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:5px;">Upload Student Photo (Optional)</label>
+                                    <input type="file" id="idPhotoInput" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 8px;">
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button onclick="generateStudentIdCard()" style="background: #3b82f6; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate ID Card
+                                </button>
+                                <button id="printIdBtn" onclick="printStudentIdCard()" style="display: none; background: #16a34a; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                    <i class="fa-solid fa-print"></i> Print / Save PDF
+                                </button>
+                            </div>
+                            <p id="idLookupError" style="color: #ef4444; font-size: 13px; margin-top: 8px; display: none;"></p>
+                        </div>
+
+                        <!-- Live Generated Smart ID Card Preview -->
+                        <div id="idCardPreviewWrapper" style="display: none; justify-content: center; padding: 10px 0 30px;">
+                            <div id="printableIdCard" style="width: 340px; background: #ffffff; color: #0f172a; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 35px rgba(0,0,0,0.35); border: 2px solid #1e3a8a; font-family: Arial, sans-serif;">
+                                
+                                <!-- Card Header -->
+                                <div style="background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 42px; height: 42px; flex-shrink: 0;">
+                                        <svg viewBox="0 0 100 100" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="50" cy="50" r="46" fill="#eff6ff" stroke="#ffffff" stroke-width="5"/>
+                                            <path d="M50 22 L76 34 L50 46 L24 34 Z" fill="#1e3a8a"/>
+                                            <path d="M33 41 V56 C33 62 67 62 67 56 V41 L50 49 Z" fill="#2563eb"/>
+                                            <path d="M28 66 Q50 58 72 66 L72 74 Q50 66 28 74 Z" fill="#d97706"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 13px; font-weight: bold; letter-spacing: 0.4px;">KOTALPUR MADHUSUDAN HIGH SCHOOL</div>
+                                        <div style="font-size: 10px; opacity: 0.9;">STUDENT IDENTITY CARD • 2026–27</div>
+                                    </div>
+                                </div>
+
+                                <!-- Photo & Name -->
+                                <div style="text-align: center; padding: 18px 16px 10px;">
+                                    <img id="cardPhoto" src="" alt="Student Photo" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #2563eb; box-shadow: 0 4px 10px rgba(37,99,235,0.25); background: #f1f5f9;">
+                                    <h3 id="cardName" style="color: #0f172a !important; margin: 10px 0 3px; font-size: 19px; font-weight: bold;">-</h3>
+                                    <span id="cardRoll" style="background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 3px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">-</span>
+                                </div>
+
+                                <!-- Details + QR Code -->
+                                <div style="padding: 12px 18px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed #cbd5e1; margin-top: 8px;">
+                                    <div style="font-size: 12px; line-height: 1.8; color: #334155;">
+                                        <div><b>Class:</b> <span id="cardClass">-</span></div>
+                                        <div><b>Gender / Age:</b> <span id="cardGenderAge">-</span></div>
+                                        <div><b>Blood Group:</b> <span id="cardBlood" style="color:#dc2626; font-weight:bold;">-</span></div>
+                                        <div><b>Contact:</b> <span id="cardPhone">-</span></div>
+                                    </div>
+                                    <div style="text-align: center; flex-shrink: 0;">
+                                        <img id="cardQrImg" src="" alt="QR Code" style="width: 78px; height: 78px; border: 1px solid #e2e8f0; padding: 3px; border-radius: 6px; background: #fff;">
+                                        <div style="font-size: 9px; color: #64748b; margin-top: 2px;">Scan to Verify</div>
+                                    </div>
+                                </div>
+
+                                <!-- Card Footer -->
+                                <div style="background: #f8fafc; padding: 10px 18px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #475569;">
+                                    <span>Valid Upto: <b>Mar 2027</b></span>
+                                    <span style="text-align: right;">
+                                        <i style="font-family: cursive; color: #1e3a8a; font-size: 12px;">Subrata Biswas</i><br>
+                                        <b>Headmaster</b>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 6: Settings & Theme -->
+                    <div id="settingsPanel" class="panel-section">
+                        <h2 style="margin-bottom: 10px; color: var(--heading-color); font-size: 24px;"><i class="fa-solid fa-palette"></i> System Theme Settings</h2>
+                        <p style="color: var(--table-text); margin-bottom: 30px;">Customize the look and feel of the portal.</p>
+                        <div class="theme-grid">
+                            <div class="theme-card" onclick="changeTheme('light')"><i class="fa-regular fa-sun" style="color: #f59e0b;"></i><h3>Light Mode</h3></div>
+                            <div class="theme-card" onclick="changeTheme('dark')"><i class="fa-solid fa-moon" style="color: #6366f1;"></i><h3>Dark Mode</h3></div>
+                            <div class="theme-card" onclick="changeTheme('blue')"><i class="fa-solid fa-droplet" style="color: #0ea5e9;"></i><h3>Sky Blue Mode</h3></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Student Form Modal -->
+    <div id="studentModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center;">
+        <div style="background: var(--card-bg); padding: 30px; border-radius: 15px; width: 500px; position: relative;">
+            <i class="fa-solid fa-xmark" onclick="closeModal()" style="position: absolute; top: 20px; right: 20px; font-size: 20px; cursor: pointer; color: var(--table-text);"></i>
+            <h2 style="margin-bottom: 20px; color: var(--heading-color);"><i class="fa-solid fa-user-plus" style="color: #3b82f6;"></i> New Student Form</h2>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: var(--heading-color); font-weight: bold;">Full Name</label>
+                <input type="text" id="studentName" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 6px; outline: none;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: var(--heading-color); font-weight: bold;">Stream / Subject</label>
+                <select id="studentSubject" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 6px; outline: none;">
+                    <option value="Arts (History & Geography)">Arts (History & Geography)</option>
+                    <option value="Science Stream">Science Stream</option>
+                    <option value="Commerce Stream">Commerce Stream</option>
+                </select>
+            </div>
+            <button onclick="saveStudent()" style="background: #3b82f6; color: white; width: 100%; padding: 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px;">Save Data</button>
+        </div>
+    </div>
+
+    <!-- Cybernetic HUD Clock -->
+    <div class="hud-clock-wrapper">
+        <div class="hud-top-dec">
+            <div><span class="hud-dot"></span> SYSTEM.ONLINE</div>
+            <div class="hud-ms-container">MS: <span id="hud-msec" class="fast-ms">000</span></div>
+        </div>
+        
+        <div class="hud-time-display">
+            <span id="hud-hr">00</span><span class="hud-blink">:</span><span id="hud-min">00</span><span class="hud-blink">:</span><span id="hud-sec" class="hud-sec-text">00</span>
+            <span id="hud-ampm" class="hud-ampm-text">AM</span>
+        </div>
+        
+        <div class="hud-sec-track">
+            <div id="hud-sec-fill" class="hud-sec-fill"></div>
+        </div>
+        
+        <div id="hud-date" class="hud-date-display">Date Loading...</div>
+    </div>
+
+    <!-- Main JS File -->
+    <script src="script.js"></script>
+
+   <!-- User Login & Register Modal -->
+    <div id="userAuthModal" class="auth-overlay" style="display: none;">
+        <div class="auth-box">
+            <i class="fa-solid fa-xmark close-auth" onclick="closeUserAuth()"></i>
+            
+            <!-- Login Form -->
+            <div id="userLoginForm">
+                <h2 style="color: #3b82f6; margin-bottom: 20px;"><i class="fa-solid fa-right-to-bracket"></i> User Login</h2>
+                <input type="email" id="lEmail" class="auth-input" placeholder="Email Address">
+                <input type="password" id="lPass" class="auth-input" placeholder="Password">
+                <button class="auth-btn" onclick="processUserLogin()">Login</button>
+                <p class="auth-switch-text">Don't have an account? <span onclick="switchAuthView('register')">Register Now</span></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="userRegisterForm" style="display: none;">
+                <h2 style="color: #22c55e; margin-bottom: 20px;"><i class="fa-solid fa-user-plus"></i> Create Account</h2>
+                <input type="text" id="rName" class="auth-input" placeholder="Full Name">
+                <input type="email" id="rEmail" class="auth-input" placeholder="Email Address">
+                <input type="password" id="rPass" class="auth-input" placeholder="Password (min 6 chars)">
+                <button class="auth-btn" style="background: #16a34a;" onclick="processUserRegister()">Register</button>
+                <p class="auth-switch-text">Already have an account? <span onclick="switchAuthView('login')">Login</span></p>
+            </div>
+
+            <!-- Success Animation -->
+            <div id="successAnimation" style="display: none; text-align: center;">
+                <lottie-player src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f389/lottie.json" background="transparent" speed="1" style="width: 180px; height: 180px; margin: 0 auto;" loop autoplay></lottie-player>
+                <h2 id="successText" style="color: #22c55e; margin-top: 10px;">Successful!</h2>
+                <p style="color: #888; font-size: 14px;">Updating portal...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature 4: Draggable Floating Support Button -->
+    <button id="floatingSupportBtn" style="position: fixed; bottom: 20px; right: 20px; background: #00ffff; color: #090a0f; border: none; padding: 12px 18px; border-radius: 30px; font-weight: bold; font-size: 14px; cursor: grab; box-shadow: 0 0 15px rgba(0,255,255,0.5); z-index: 9999; touch-action: none; user-select: none;">
+        <i class="fa-solid fa-headset"></i> Help / Support
+    </button>
+
+    <!-- Support Ticket Modal -->
+    <div id="supportModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; padding: 15px;">
+        <div style="background: #111827; border: 1px solid #00ffff; border-radius: 14px; width: 100%; max-width: 420px; padding: 20px; color: #fff; max-height: 85vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #00ffff; margin: 0;"><i class="fa-solid fa-ticket"></i> Student Support Ticket</h3>
+                <button onclick="closeSupportModal()" style="background: none; border: none; color: #ef4444; font-size: 20px; cursor: pointer;">×</button>
+            </div>
+
+            <input type="text" id="ticketName" placeholder="Enter your name" style="width: 100%; padding: 10px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; margin-bottom: 10px;">
+            <textarea id="ticketMsg" rows="3" placeholder="Describe your issue or question..." style="width: 100%; padding: 10px; background: #090a0f; border: 1px solid #334155; color: #fff; border-radius: 8px; margin-bottom: 10px;"></textarea>
+            <button onclick="submitSupportTicket()" style="width: 100%; padding: 10px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">Submit Ticket</button>
+
+            <h4 style="font-size: 13px; color: #94a3b8; margin-bottom: 8px; border-top: 1px solid #1f2937; padding-top: 10px;">Recent Tickets & Admin Replies:</h4>
+            <div id="publicTicketList" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;"></div>
+        </div>
+    </div>
+
+    <!-- Feature 5: Global Emergency Broadcast Pop-up -->
+    <div id="globalBroadcastModal" style="display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.88); backdrop-filter: blur(6px); z-index: 999999; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 2px solid #ef4444; box-shadow: 0 0 35px rgba(239, 68, 68, 0.45); border-radius: 16px; width: 100%; max-width: 440px; padding: 25px; text-align: center; color: #fff;">
+            <div style="width: 60px; height: 60px; margin: 0 auto 15px; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 50%; display: flex; justify-content: center; align-items: center;">
+                <i class="fa-solid fa-bullhorn" style="font-size: 26px; color: #ef4444;"></i>
+            </div>
+            <span style="background: #ef4444; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;">ADMIN BROADCAST</span>
+            <h2 id="broadcastModalTitle" style="color: #f8fafc; font-size: 22px; margin: 12px 0 8px;">Urgent Announcement</h2>
+            <p id="broadcastModalMsg" style="color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 22px;"></p>
+            <button onclick="acknowledgeBroadcast()" style="width: 100%; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">
+                <i class="fa-solid fa-check-double"></i> Acknowledge
+            </button>
+        </div>
+    </div>
+
+   <!-- পার্মানেন্ট ফিক্সড ফুটার (সব পেজে দেখাবে) -->
+    <footer style="position: fixed; bottom: 0; left: 0; width: 100%; z-index: 9000; text-align: center; padding: 8px 15px; border-top: 1px solid rgba(0, 255, 255, 0.25); background: rgba(9, 10, 15, 0.88); backdrop-filter: blur(8px); color: #94a3b8; font-size: 12px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span style="color: #e2e8f0; font-weight: 600;">
+            © 2026 Rudra 91 Portal | Developed by <span style="color: #00ffff;">Rudra Sardar</span>
+        </span>
+        <span style="color: #475569;">|</span>
+        <span style="color: #94a3b8;">
+            Portfolio Demo Project (Unofficial)
+        </span>
+    </footer>
+
+</body>
+</html>
