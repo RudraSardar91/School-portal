@@ -87,7 +87,7 @@ function searchStudent() {
 function startLogin() {
     let pass = document.getElementById("adminPassword").value;
     
-    if (pass === "9163966795") {
+    if (pass === "1234") {
         document.getElementById('input-section').style.display = 'none';
         document.getElementById('verify-section').style.display = 'block';
 
